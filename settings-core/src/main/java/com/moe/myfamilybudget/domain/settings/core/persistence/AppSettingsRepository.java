@@ -1,6 +1,7 @@
 package com.moe.myfamilybudget.domain.settings.core.persistence;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -11,6 +12,8 @@ import org.springframework.stereotype.Repository;
  */
 @Repository
 public interface AppSettingsRepository extends JpaRepository<AppSettingsEntity, Long> {
+
+    Optional<AppSettingsEntity> findByWorkspaceId(UUID workspaceId);
 
     Optional<AppSettingsEntity> findFirstByOrderByIdAsc();
 }

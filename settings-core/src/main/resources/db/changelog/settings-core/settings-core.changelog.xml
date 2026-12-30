@@ -25,4 +25,34 @@
         </createTable>
     </changeSet>
 
+    <!--
+        EPIC-08 (DATA-001 à DATA-004) : isolation par Workspace et RLS PostgreSQL.
+    -->
+    <changeSet id="settings-core-2-workspace-column" author="epic-08">
+        <addColumn tableName="app_settings">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint
+                tableName="app_settings"
+                columnNames="workspace_id"
+                constraintName="uq_app_settings_workspace"/>
+    </changeSet>
+
+    <changeSet id="settings-core-3-workspace-rls-pg" author="epic-08" dbms="postgresql">
+        <sql>
+            ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE app_settings FORCE ROW LEVEL SECURITY;
+            CREATE POLICY app_settings_workspace_isolation ON app_settings
+                USING (workspace_id = current_setting('app.workspace_id', true)::uuid)
+                WITH CHECK (workspace_id = current_setting('app.workspace_id', true)::uuid);
+        </sql>
+        <rollback>
+            DROP POLICY IF EXISTS app_settings_workspace_isolation ON app_settings;
+            ALTER TABLE app_settings NO FORCE ROW LEVEL SECURITY;
+            ALTER TABLE app_settings DISABLE ROW LEVEL SECURITY;
+        </rollback>
+    </changeSet>
+
 </databaseChangeLog>

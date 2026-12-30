@@ -1,6 +1,9 @@
 package com.moe.myfamilybudget.domain.settings.core.persistence;
 
 import java.math.BigDecimal;
+import java.util.UUID;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,14 +62,16 @@ public class JpaAppSettingsStore implements SimulationSettingsReader, EconomicAs
 
     @Override
     public SimulationSettingsModel getSimulationSettings() {
-        return appSettingsRepository.findFirstByOrderByIdAsc()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return appSettingsRepository.findByWorkspaceId(workspaceId)
                 .map(AppSettingsMapper::toSimulation)
                 .orElseGet(() -> new SimulationSettingsModel(DEFAULT_SIMULATE_UNTIL_AGE));
     }
 
     @Override
     public EconomicAssumptionsModel getEconomicAssumptions() {
-        return appSettingsRepository.findFirstByOrderByIdAsc()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return appSettingsRepository.findByWorkspaceId(workspaceId)
                 .map(AppSettingsMapper::toEconomicAssumptions)
                 .orElseGet(() -> new EconomicAssumptionsModel(DEFAULT_INFLATION_RATE));
     }
@@ -121,10 +126,12 @@ public class JpaAppSettingsStore implements SimulationSettingsReader, EconomicAs
         appSettingsRepository.save(entity);
     }
 
-    /** Ligne courante, ou une ligne neuve portant les valeurs par defaut des deux parametres. */
+    /** Ligne du Workspace courant, ou une ligne neuve portant les valeurs par defaut des deux parametres. */
     private AppSettingsEntity currentOrDefaults() {
-        return appSettingsRepository.findFirstByOrderByIdAsc().orElseGet(() -> {
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return appSettingsRepository.findByWorkspaceId(workspaceId).orElseGet(() -> {
             AppSettingsEntity entity = new AppSettingsEntity();
+            entity.setWorkspaceId(workspaceId);
             entity.setSimulateUntilAge(DEFAULT_SIMULATE_UNTIL_AGE);
             entity.setInflationRate(DEFAULT_INFLATION_RATE);
             return entity;

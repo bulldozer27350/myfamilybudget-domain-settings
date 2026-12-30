@@ -2,12 +2,14 @@ package com.moe.myfamilybudget.domain.settings.core.persistence;
 
 import java.math.BigDecimal;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 /**
  * Paramètres propres à l'application, sans propriétaire métier (SILO-220, lot A2) : profondeur de simulation
@@ -19,8 +21,11 @@ import jakarta.persistence.Table;
  * taux d'inflation est stocké avec 8 décimales, comme dans la table historique.
  */
 @Entity
-@Table(name = "app_settings")
-public class AppSettingsEntity {
+@Table(
+        name = "app_settings",
+        uniqueConstraints = @UniqueConstraint(name = "uq_app_settings_workspace", columnNames = {"workspace_id"})
+)
+public class AppSettingsEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
