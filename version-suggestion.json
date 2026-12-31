@@ -18,6 +18,8 @@
     }
   ],
   "commits_since_last_tag": [
+    "fix(settings-core): corrige le defaut UUID non quote du changelog workspace_id",
+    "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
     "fix(settings): reouvre la version en 0.1.0-SNAPSHOT apres le merge multi_users",
     "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
     "feat(workspace): isole app_settings par Workspace avec RLS PostgreSQL",
