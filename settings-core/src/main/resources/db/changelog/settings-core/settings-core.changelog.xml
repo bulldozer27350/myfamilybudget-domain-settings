@@ -30,7 +30,7 @@
     -->
     <changeSet id="settings-core-2-workspace-column" author="epic-08">
         <addColumn tableName="app_settings">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
